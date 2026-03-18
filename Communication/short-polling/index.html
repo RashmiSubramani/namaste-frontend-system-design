@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Short polling</title>
+  </head>
+  <body>
+    <h1>Short polling!</h1>
+    <p>This is a simple paragraph of text.</p>
+
+    <!-- ✅ Add this element so JS can update it -->
+    <div id="data">Waiting for updates...</div>
+
+    <script>
+      function pollServer() {
+        fetch("http://localhost:3000/poll") // ✅ correct URL
+          .then((res) => res.json())
+          .then((data) => {
+            document.getElementById("data").innerText =
+              "Counter: " + data.counter;
+          })
+          .catch((err) => console.error("Poll error:", err));
+      }
+
+      setInterval(pollServer, 6000);
+      pollServer(); // initial
+    </script>
+  </body>
+</html>

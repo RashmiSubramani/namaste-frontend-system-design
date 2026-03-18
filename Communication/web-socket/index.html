@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Socket.IO chat</title>
+    <style>
+      body {
+        margin: 0;
+        padding-bottom: 3rem;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+      }
+
+      #form {
+        background: rgba(0, 0, 0, 0.15);
+        padding: 0.25rem;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        height: 3rem;
+        box-sizing: border-box;
+        backdrop-filter: blur(10px);
+      }
+      #input {
+        border: none;
+        padding: 0 1rem;
+        flex-grow: 1;
+        border-radius: 2rem;
+        margin: 0.25rem;
+      }
+      #input:focus {
+        outline: none;
+      }
+      #form > button {
+        background: #333;
+        border: none;
+        padding: 0 1rem;
+        margin: 0.25rem;
+        border-radius: 3px;
+        outline: none;
+        color: #fff;
+      }
+
+      #messages {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+      }
+      #messages > li {
+        padding: 0.5rem 1rem;
+      }
+      #messages > li:nth-child(odd) {
+        background: #efefef;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 
+    Display area for chat messages.
+    New <li> items will be added here whenever a message is received.
+  -->
+    <ul id="messages"></ul>
+
+    <!-- 
+    Chat input form.
+    Stays fixed at bottom of page.
+    Contains:
+      - Input box
+      - Send button
+  -->
+    <form id="form" action="">
+      <input id="input" autocomplete="off" />
+      <button>Send</button>
+    </form>
+
+    <!-- 
+    Loads the Socket.IO client script from the server.
+    This allows the browser to communicate via WebSocket.
+  -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+      // Connect to the server using Socket.IO
+      const socket = window.io();
+
+      // DOM references for form, input box, and message list
+      const form = document.getElementById("form");
+      const input = document.getElementById("input");
+      const messages = document.getElementById("messages");
+
+      // When user sends a message
+      form.addEventListener("submit", (e) => {
+        e.preventDefault(); // prevent form refresh
+        if (input.value) {
+          console.log(input.value);
+          // Send the message to server via WebSocket
+          socket.emit("chat message", input.value);
+          input.value = ""; // clear input box
+        }
+      });
+
+      // When a message is received from server
+      socket.on("chat message", (msg) => {
+        // Create a new <li> item
+        const item = document.createElement("li");
+        item.textContent = msg;
+        // Add it to the chat list
+        messages.appendChild(item);
+      });
+    </script>
+  </body>
+</html>
